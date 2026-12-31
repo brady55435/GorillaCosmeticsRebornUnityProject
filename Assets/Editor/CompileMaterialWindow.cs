@@ -17,15 +17,39 @@ public class CompileMaterialWindow : EditorWindow
         items = ExporterUtils.FindSceneObjects<MaterialDescriptor>();
     }
 
+    private void CreateExampleMaterial()
+    {
+        GameObject root = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        root.name = "NewMaterial";
+        MaterialDescriptor desc = root.AddComponent<MaterialDescriptor>();
+        desc.Name = "NewMaterial";
+        desc.Author = "YourName";
+        Undo.RegisterCreatedObjectUndo(root, "Create Example Material");
+        Selection.activeGameObject = root;
+        OnFocus();
+    }
+
     private void OnGUI()
     {
         if (items == null) OnFocus();
 
         float width = EditorGUIUtility.currentViewWidth - 36f;
-        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         GUILayout.Label("Materials (.gmat) — PC Only", EditorStyles.boldLabel);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Refresh", GUILayout.Height(22))) OnFocus();
+        if (GUILayout.Button("+ Create Example Material", GUILayout.Height(22))) CreateExampleMaterial();
+        GUILayout.EndHorizontal();
         GUILayout.Space(8);
 
+        if (items == null || items.Length == 0)
+        {
+            EditorGUILayout.HelpBox(
+                "No MaterialDescriptor found in the active scene.\nClick '+ Create Example Material' above or attach MaterialDescriptor to a GameObject with a Renderer.",
+                MessageType.Info);
+            return;
+        }
+
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         foreach (MaterialDescriptor item in items)
         {
             if (item == null) continue;

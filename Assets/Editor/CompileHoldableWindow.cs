@@ -17,15 +17,53 @@ public class CompileHoldableWindow : EditorWindow
         items = ExporterUtils.FindSceneObjects<HoldableDescriptor>();
     }
 
+    private void CreateExampleHoldable()
+    {
+        GameObject root = new GameObject("NewHoldable");
+        HoldableDescriptor desc = root.AddComponent<HoldableDescriptor>();
+        desc.Name = "NewHoldable";
+        desc.Author = "YourName";
+        desc.Description = "";
+
+        GameObject left = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        left.name = "LeftHand";
+        left.transform.SetParent(root.transform, false);
+        left.transform.localScale = Vector3.one * 0.1f;
+
+        GameObject right = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        right.name = "RightHand";
+        right.transform.SetParent(root.transform, false);
+        right.transform.localScale = Vector3.one * 0.1f;
+
+        desc.leftHandObject = left;
+        desc.rightHandObject = right;
+
+        Undo.RegisterCreatedObjectUndo(root, "Create Example Holdable");
+        Selection.activeGameObject = root;
+        OnFocus();
+    }
+
     private void OnGUI()
     {
         if (items == null) OnFocus();
 
         float width = EditorGUIUtility.currentViewWidth - 36f;
-        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         GUILayout.Label("Holdables (.holdable) — PC Only", EditorStyles.boldLabel);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Refresh", GUILayout.Height(22))) OnFocus();
+        if (GUILayout.Button("+ Create Example Holdable", GUILayout.Height(22))) CreateExampleHoldable();
+        GUILayout.EndHorizontal();
         GUILayout.Space(8);
 
+        if (items == null || items.Length == 0)
+        {
+            EditorGUILayout.HelpBox(
+                "No HoldableDescriptor found in the active scene.\nClick '+ Create Example Holdable' above or attach HoldableDescriptor to a GameObject.",
+                MessageType.Info);
+            return;
+        }
+
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         foreach (HoldableDescriptor item in items)
         {
             if (item == null) continue;

@@ -17,15 +17,40 @@ public class CompileHatWindow : EditorWindow
         items = ExporterUtils.FindSceneObjects<HatDescriptor>();
     }
 
+    private void CreateExampleHat()
+    {
+        GameObject root = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        root.name = "NewHat";
+        root.transform.localScale = Vector3.one * 0.25f;
+        HatDescriptor desc = root.AddComponent<HatDescriptor>();
+        desc.Name = "NewHat";
+        desc.Author = "YourName";
+        Undo.RegisterCreatedObjectUndo(root, "Create Example Hat");
+        Selection.activeGameObject = root;
+        OnFocus();
+    }
+
     private void OnGUI()
     {
         if (items == null) OnFocus();
 
         float width = EditorGUIUtility.currentViewWidth - 36f;
-        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         GUILayout.Label("Hats (.hat) — PC Only", EditorStyles.boldLabel);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Refresh", GUILayout.Height(22))) OnFocus();
+        if (GUILayout.Button("+ Create Example Hat", GUILayout.Height(22))) CreateExampleHat();
+        GUILayout.EndHorizontal();
         GUILayout.Space(8);
 
+        if (items == null || items.Length == 0)
+        {
+            EditorGUILayout.HelpBox(
+                "No HatDescriptor found in the active scene.\nClick '+ Create Example Hat' above or attach HatDescriptor to a GameObject.",
+                MessageType.Info);
+            return;
+        }
+
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         foreach (HatDescriptor item in items)
         {
             if (item == null) continue;

@@ -17,15 +17,40 @@ public class CompileBadgeWindow : EditorWindow
         items = ExporterUtils.FindSceneObjects<BadgeDescriptor>();
     }
 
+    private void CreateExampleBadge()
+    {
+        GameObject root = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        root.name = "NewBadge";
+        root.transform.localScale = new Vector3(0.12f, 0.12f, 0.03f);
+        BadgeDescriptor desc = root.AddComponent<BadgeDescriptor>();
+        desc.Name = "NewBadge";
+        desc.Author = "YourName";
+        Undo.RegisterCreatedObjectUndo(root, "Create Example Badge");
+        Selection.activeGameObject = root;
+        OnFocus();
+    }
+
     private void OnGUI()
     {
         if (items == null) OnFocus();
 
         float width = EditorGUIUtility.currentViewWidth - 36f;
-        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         GUILayout.Label("Badges (.badge) — PC Only", EditorStyles.boldLabel);
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("Refresh", GUILayout.Height(22))) OnFocus();
+        if (GUILayout.Button("+ Create Example Badge", GUILayout.Height(22))) CreateExampleBadge();
+        GUILayout.EndHorizontal();
         GUILayout.Space(8);
 
+        if (items == null || items.Length == 0)
+        {
+            EditorGUILayout.HelpBox(
+                "No BadgeDescriptor found in the active scene.\nClick '+ Create Example Badge' above or attach BadgeDescriptor to a GameObject.",
+                MessageType.Info);
+            return;
+        }
+
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
         foreach (BadgeDescriptor item in items)
         {
             if (item == null) continue;
