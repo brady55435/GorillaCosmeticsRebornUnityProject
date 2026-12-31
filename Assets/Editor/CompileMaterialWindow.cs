@@ -58,7 +58,7 @@ public class CompileMaterialWindow : EditorWindow
             item.Author = EditorGUILayout.TextField("Author", item.Author, GUILayout.Width(width));
             item.Name = EditorGUILayout.TextField("Material Name", item.Name, GUILayout.Width(width));
             item.Description = EditorGUILayout.TextField("Description", item.Description, GUILayout.Width(width));
-            item.customColours = EditorGUILayout.Toggle("Custom Colours", item.customColours, GUILayout.Width(width));
+            item.customColors = EditorGUILayout.Toggle("Custom Colors", item.customColors, GUILayout.Width(width));
 
             string exportName = string.IsNullOrWhiteSpace(item.Name) ? item.gameObject.name : item.Name;
             if (GUILayout.Button("Export " + exportName + ".gmat", GUILayout.Width(width), GUILayout.Height(22)))

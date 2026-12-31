@@ -59,7 +59,6 @@ public class CompileBadgeWindow : EditorWindow
             item.Author = EditorGUILayout.TextField("Author", item.Author, GUILayout.Width(width));
             item.Name = EditorGUILayout.TextField("Badge Name", item.Name, GUILayout.Width(width));
             item.Description = EditorGUILayout.TextField("Description", item.Description, GUILayout.Width(width));
-            item.customColours = EditorGUILayout.Toggle("Custom Colours", item.customColours, GUILayout.Width(width));
 
             string exportName = string.IsNullOrWhiteSpace(item.Name) ? item.gameObject.name : item.Name;
             if (GUILayout.Button("Export " + exportName + ".badge", GUILayout.Width(width), GUILayout.Height(22)))

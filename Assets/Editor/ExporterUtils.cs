@@ -19,7 +19,7 @@ public static class ExporterUtils
             },
             config = new Config
             {
-                customColors = materialDescriptor.customColours,
+                customColors = materialDescriptor.customColors,
                 disableInPublicLobbies = false
             }
         };
@@ -37,7 +37,7 @@ public static class ExporterUtils
             },
             config = new Config
             {
-                customColors = hatDescriptor.customColours,
+                customColors = false,
                 disableInPublicLobbies = false
             }
         };
@@ -73,7 +73,7 @@ public static class ExporterUtils
             },
             config = new Config
             {
-                customColors = badgeDescriptor.customColours,
+                customColors = false,
                 disableInPublicLobbies = false
             }
         };
