@@ -1,0 +1,60 @@
+using UnityEditor;
+using UnityEngine;
+
+public class CompileHoldableWindow : EditorWindow
+{
+    private HoldableDescriptor[] items;
+    public Vector2 scrollPosition = Vector2.zero;
+
+    [MenuItem("Window/GorillaCosmetics/Holdable Exporter")]
+    public static void ShowWindow()
+    {
+        GetWindow(typeof(CompileHoldableWindow), false, "Holdable Exporter", false);
+    }
+
+    private void OnFocus()
+    {
+        items = ExporterUtils.FindSceneObjects<HoldableDescriptor>();
+    }
+
+    private void OnGUI()
+    {
+        if (items == null) OnFocus();
+
+        float width = EditorGUIUtility.currentViewWidth - 36f;
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
+        GUILayout.Label("Holdables (.holdable) — PC Only", EditorStyles.boldLabel);
+        GUILayout.Space(8);
+
+        foreach (HoldableDescriptor item in items)
+        {
+            if (item == null) continue;
+
+            GUILayout.Label("GameObject: " + item.gameObject.name, EditorStyles.boldLabel);
+            item.Author = EditorGUILayout.TextField("Author", item.Author, GUILayout.Width(width));
+            item.Name = EditorGUILayout.TextField("Holdable Name", item.Name, GUILayout.Width(width));
+            item.Description = EditorGUILayout.TextField("Description", item.Description, GUILayout.Width(width));
+            item.leftHandObject = (GameObject)EditorGUILayout.ObjectField("Left Hand Object", item.leftHandObject, typeof(GameObject), true, GUILayout.Width(width));
+            item.rightHandObject = (GameObject)EditorGUILayout.ObjectField("Right Hand Object", item.rightHandObject, typeof(GameObject), true, GUILayout.Width(width));
+            item.customColours = EditorGUILayout.Toggle("Custom Colours", item.customColours, GUILayout.Width(width));
+
+            string exportName = string.IsNullOrWhiteSpace(item.Name) ? item.gameObject.name : item.Name;
+            if (GUILayout.Button("Export " + exportName + ".holdable", GUILayout.Width(width), GUILayout.Height(22)))
+            {
+                string path = EditorUtility.SaveFilePanel("Save holdable file", "", exportName + ".holdable", "holdable");
+                if (!string.IsNullOrEmpty(path))
+                {
+                    EditorUtility.SetDirty(item);
+                    GameObject clone = Instantiate(item.gameObject);
+                    ExporterUtils.StripColliders(clone);
+
+                    ExporterUtils.ExportStandaloneBundle(clone, path, "Holdable");
+                    EditorUtility.DisplayDialog("Exportation Successful!", "Saved " + exportName + ".holdable", "OK");
+                }
+            }
+            GUILayout.Space(12);
+        }
+
+        GUILayout.EndScrollView();
+    }
+}

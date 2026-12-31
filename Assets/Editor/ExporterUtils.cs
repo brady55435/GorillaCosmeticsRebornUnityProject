@@ -1,110 +1,206 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEditor;
-using UnityEditor.SceneManagement;
+﻿using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
 
 public static class ExporterUtils
 {
-    public static PackageJSON MaterialDescriptorToJSON(GorillaCosmetics.Data.Descriptors.GorillaMaterialDescriptor materialDescriptor)
+    public static PackageJSON MaterialDescriptorToJSON(MaterialDescriptor materialDescriptor)
     {
-        PackageJSON packageJSON = new PackageJSON();
-        packageJSON.descriptor = new Descriptor();
-        packageJSON.config = new Config();
-        packageJSON.descriptor.author = materialDescriptor.AuthorName;
-        packageJSON.descriptor.objectName = materialDescriptor.MaterialName;
-        packageJSON.descriptor.description = materialDescriptor.Description;
-        packageJSON.config.customColors = materialDescriptor.CustomColors;
-        packageJSON.config.disableInPublicLobbies = materialDescriptor.DisablePublicLobbies;
-        //packageJSON.config.position = "rack";
-        return packageJSON;
+        return new PackageJSON
+        {
+            descriptor = new Descriptor
+            {
+                author = materialDescriptor.Author,
+                objectName = materialDescriptor.Name,
+                description = materialDescriptor.Description
+            },
+            config = new Config
+            {
+                customColors = materialDescriptor.customColours,
+                disableInPublicLobbies = false
+            }
+        };
     }
 
-    public static PackageJSON HatDescriptorToJSON(GorillaCosmetics.Data.Descriptors.HatDescriptor hatDescriptor)
+    public static PackageJSON HatDescriptorToJSON(HatDescriptor hatDescriptor)
     {
-        PackageJSON packageJSON = new PackageJSON();
-        packageJSON.descriptor = new Descriptor();
-        packageJSON.config = new Config();
-        packageJSON.descriptor.author = hatDescriptor.AuthorName;
-        packageJSON.descriptor.objectName = hatDescriptor.HatName;
-        packageJSON.descriptor.description = hatDescriptor.Description;
-        packageJSON.config.customColors = hatDescriptor.CustomColors;
-        packageJSON.config.disableInPublicLobbies = hatDescriptor.DisablePublicLobbies;
-        return packageJSON;
+        return new PackageJSON
+        {
+            descriptor = new Descriptor
+            {
+                author = hatDescriptor.Author,
+                objectName = hatDescriptor.Name,
+                description = hatDescriptor.Description
+            },
+            config = new Config
+            {
+                customColors = hatDescriptor.customColours,
+                disableInPublicLobbies = false
+            }
+        };
     }
 
+    public static PackageJSON HoldableDescriptorToJSON(HoldableDescriptor holdableDescriptor)
+    {
+        return new PackageJSON
+        {
+            descriptor = new Descriptor
+            {
+                author = holdableDescriptor.Author,
+                objectName = holdableDescriptor.Name,
+                description = holdableDescriptor.Description
+            },
+            config = new Config
+            {
+                customColors = holdableDescriptor.customColours,
+                disableInPublicLobbies = false
+            }
+        };
+    }
+
+    public static PackageJSON BadgeDescriptorToJSON(BadgeDescriptor badgeDescriptor)
+    {
+        return new PackageJSON
+        {
+            descriptor = new Descriptor
+            {
+                author = badgeDescriptor.Author,
+                objectName = badgeDescriptor.Name,
+                description = badgeDescriptor.Description
+            },
+            config = new Config
+            {
+                customColors = badgeDescriptor.customColours,
+                disableInPublicLobbies = false
+            }
+        };
+    }
+
+    public static T[] FindSceneObjects<T>() where T : Object
+    {
+#if UNITY_2023_1_OR_NEWER
+        return Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+#else
+        return Object.FindObjectsOfType<T>();
+#endif
+    }
+
+    public static void StripColliders(GameObject root)
+    {
+        if (root == null) return;
+        foreach (Collider collider in root.GetComponentsInChildren<Collider>(true))
+        {
+            Object.DestroyImmediate(collider);
+        }
+    }
+
+    /// <summary>
+    /// Exports a PC-only zipped cosmetic package (.hat / .gmat) containing the PC AssetBundle and package.json.
+    /// </summary>
     public static void ExportPackage(GameObject gameObject, string path, string typeName, PackageJSON packageJSON)
     {
-        string fileName = Path.GetFileName(path);
         string folderPath = Path.GetDirectoryName(path);
-        string androidFileName = Path.GetFileNameWithoutExtension(path) + "_android";
         string pcFileName = Path.GetFileNameWithoutExtension(path) + "_pc";
+        string prefabPath = $"Assets/_{typeName}.prefab";
 
-        Selection.activeObject = gameObject;
-        EditorSceneManager.MarkSceneDirty(gameObject.scene);
-        EditorSceneManager.SaveScene(gameObject.scene);
+        if (gameObject.scene.IsValid())
+        {
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
+            EditorSceneManager.SaveScene(gameObject.scene);
+        }
 
-        PrefabUtility.SaveAsPrefabAsset(Selection.activeObject as GameObject, $"Assets/_{typeName}.prefab");
-        AssetBundleBuild assetBundleBuild = default;
-        assetBundleBuild.assetNames = new string[] { $"Assets/_{typeName}.prefab" };
-        assetBundleBuild.assetBundleName = pcFileName;
+        PrefabUtility.SaveAsPrefabAsset(gameObject, prefabPath);
+        AssetBundleBuild assetBundleBuild = new AssetBundleBuild
+        {
+            assetNames = new[] { prefabPath },
+            assetBundleName = pcFileName
+        };
 
-        // Build for PC
-        BuildTargetGroup selectedBuildTargetGroup = EditorUserBuildSettings.selectedBuildTargetGroup;
-        BuildTarget activeBuildTarget = EditorUserBuildSettings.activeBuildTarget;
-
-        BuildPipeline.BuildAssetBundles(Application.temporaryCachePath, new AssetBundleBuild[] { assetBundleBuild }, 0, BuildTarget.StandaloneWindows64);
-
-        // Do it again for Android
-        assetBundleBuild.assetBundleName = androidFileName;
-        BuildPipeline.BuildAssetBundles(Application.temporaryCachePath, new AssetBundleBuild[] { assetBundleBuild }, 0, BuildTarget.Android);
+        BuildPipeline.BuildAssetBundles(
+            Application.temporaryCachePath,
+            new[] { assetBundleBuild },
+            BuildAssetBundleOptions.None,
+            BuildTarget.StandaloneWindows64);
 
         EditorPrefs.SetString("currentBuildingAssetBundlePath", folderPath);
 
-        // JSON stuff
-        packageJSON.androidFileName = androidFileName;
+        packageJSON.androidFileName = pcFileName;
         packageJSON.pcFileName = pcFileName;
-        string json = JsonUtility.ToJson(packageJSON, true);
-        File.WriteAllText(Application.temporaryCachePath + "/package.json", json);
-        AssetDatabase.DeleteAsset($"Assets/_{typeName}.prefab");
+        string jsonPath = Path.Combine(Application.temporaryCachePath, "package.json");
+        File.WriteAllText(jsonPath, JsonUtility.ToJson(packageJSON, true));
+        AssetDatabase.DeleteAsset(prefabPath);
 
-        // Delete the zip if it already exists and re-zip
-        if (File.Exists(Application.temporaryCachePath + "/tempZip.zip"))
+        string tempZip = Path.Combine(Application.temporaryCachePath, "tempZip.zip");
+        if (File.Exists(tempZip))
         {
-            File.Delete(Application.temporaryCachePath + "/tempZip.zip");
+            File.Delete(tempZip);
         }
-        CreateZipFile(Application.temporaryCachePath + "/tempZip.zip", new List<string> { Application.temporaryCachePath + "/" + pcFileName, Application.temporaryCachePath + "/" + androidFileName, Application.temporaryCachePath + "/package.json" });
+
+        string pcBundlePath = Path.Combine(Application.temporaryCachePath, pcFileName);
+        CreateZipFile(tempZip, new List<string> { pcBundlePath, jsonPath });
+
         if (File.Exists(path))
         {
             File.Delete(path);
         }
-        File.Move(Application.temporaryCachePath + "/tempZip.zip", path);
-        UnityEngine.Object.DestroyImmediate(gameObject);
-        /*if (File.Exists(path))
+        File.Move(tempZip, path);
+        Object.DestroyImmediate(gameObject);
+        AssetDatabase.Refresh();
+    }
+
+    /// <summary>
+    /// Exports a PC-only standalone AssetBundle (.holdable / .badge) preserving its CustomCosmetics.dll descriptor.
+    /// </summary>
+    public static void ExportStandaloneBundle(GameObject gameObject, string path, string typeName)
+    {
+        string folderPath = Path.GetDirectoryName(path);
+        string bundleName = Path.GetFileNameWithoutExtension(path).ToLowerInvariant() + "_pc";
+        string prefabPath = $"Assets/_{typeName}.prefab";
+
+        if (gameObject.scene.IsValid())
+        {
+            EditorSceneManager.MarkSceneDirty(gameObject.scene);
+            EditorSceneManager.SaveScene(gameObject.scene);
+        }
+
+        PrefabUtility.SaveAsPrefabAsset(gameObject, prefabPath);
+        AssetBundleBuild assetBundleBuild = new AssetBundleBuild
+        {
+            assetNames = new[] { prefabPath },
+            assetBundleName = bundleName
+        };
+
+        BuildPipeline.BuildAssetBundles(
+            Application.temporaryCachePath,
+            new[] { assetBundleBuild },
+            BuildAssetBundleOptions.None,
+            BuildTarget.StandaloneWindows64);
+
+        EditorPrefs.SetString("currentBuildingAssetBundlePath", folderPath);
+        AssetDatabase.DeleteAsset(prefabPath);
+
+        string builtBundlePath = Path.Combine(Application.temporaryCachePath, bundleName);
+        if (File.Exists(path))
         {
             File.Delete(path);
         }
-        Debug.Log(path);
-        //File.Move(Application.temporaryCachePath + "/PC_" + fileName, path);
-        //File.Move(Application.temporaryCachePath + "/Android_" + fileName, path);
-        AssetDatabase.Refresh();
-        //EditorUtility.DisplayDialog("Exportation Successful!", "Exportation Successful!", "OK");*/
+        File.Copy(builtBundlePath, path, true);
+        Object.DestroyImmediate(gameObject);
         AssetDatabase.Refresh();
     }
 
     public static void CreateZipFile(string fileName, IEnumerable<string> files)
     {
-        // Create and open a new ZIP file
-        var zip = ZipFile.Open(fileName, ZipArchiveMode.Create);
-        foreach (var file in files)
+        using ZipArchive zip = ZipFile.Open(fileName, ZipArchiveMode.Create);
+        foreach (string file in files)
         {
-            // Add the entry for each file
-            zip.CreateEntryFromFile(file, Path.GetFileName(file), System.IO.Compression.CompressionLevel.Optimal);
+            if (File.Exists(file))
+            {
+                zip.CreateEntryFromFile(file, Path.GetFileName(file), System.IO.Compression.CompressionLevel.Optimal);
+            }
         }
-        // Dispose of the object when we are done
-        zip.Dispose();
     }
-
 }

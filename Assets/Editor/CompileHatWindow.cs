@@ -1,96 +1,60 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using UnityEditor;
 using UnityEngine;
-using UnityEditor;
-using UnityEditor.SceneManagement;
-using System.IO;
-using UnityEngine.UI;
+
 public class CompileHatWindow : EditorWindow
 {
+    private HatDescriptor[] items;
+    public Vector2 scrollPosition = Vector2.zero;
 
-    private GorillaCosmetics.Data.Descriptors.HatDescriptor[] notes;
-    [MenuItem("Window/Hat Exporter")]
+    [MenuItem("Window/GorillaCosmetics/Hat Exporter")]
     public static void ShowWindow()
     {
-        EditorWindow.GetWindow(typeof(CompileHatWindow), false, "Hat Exporter", false);
+        GetWindow(typeof(CompileHatWindow), false, "Hat Exporter", false);
     }
-    public Vector2 scrollPosition = Vector2.zero;
 
     private void OnFocus()
     {
-        notes = GameObject.FindObjectsOfType<GorillaCosmetics.Data.Descriptors.HatDescriptor>();
+        items = ExporterUtils.FindSceneObjects<HatDescriptor>();
     }
-    void OnGUI()
+
+    private void OnGUI()
     {
-        var window = EditorWindow.GetWindow(typeof(CompileHatWindow), false, "Hat Exporter", false);
+        if (items == null) OnFocus();
 
-        int ScrollSpace = (16 + 20) + (16 + 17 + 17 + 20 + 20);
-        foreach (GorillaCosmetics.Data.Descriptors.HatDescriptor note in notes)
+        float width = EditorGUIUtility.currentViewWidth - 36f;
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
+        GUILayout.Label("Hats (.hat) — PC Only", EditorStyles.boldLabel);
+        GUILayout.Space(8);
+
+        foreach (HatDescriptor item in items)
         {
-            if (note != null)
+            if (item == null) continue;
+
+            GUILayout.Label("GameObject: " + item.gameObject.name, EditorStyles.boldLabel);
+            item.Author = EditorGUILayout.TextField("Author", item.Author, GUILayout.Width(width));
+            item.Name = EditorGUILayout.TextField("Hat Name", item.Name, GUILayout.Width(width));
+            item.Description = EditorGUILayout.TextField("Description", item.Description, GUILayout.Width(width));
+            item.customColours = EditorGUILayout.Toggle("Custom Colours", item.customColours, GUILayout.Width(width));
+
+            string exportName = string.IsNullOrWhiteSpace(item.Name) ? item.gameObject.name : item.Name;
+            if (GUILayout.Button("Export " + exportName + ".hat", GUILayout.Width(width), GUILayout.Height(22)))
             {
-
-                ScrollSpace += (16 + 17 + 17 + 20 + 20);
-
-            }
-        }
-        float currentWindowWidth = EditorGUIUtility.currentViewWidth;
-        float windowWidthIncludingScrollbar = currentWindowWidth;
-        if (window.position.size.y >= ScrollSpace)
-        {
-            windowWidthIncludingScrollbar += 30;
-        }
-        scrollPosition = GUI.BeginScrollView(new Rect(0, 0, EditorGUIUtility.currentViewWidth, window.position.size.y), scrollPosition, new Rect(0, 0, EditorGUIUtility.currentViewWidth - 20, ScrollSpace), false, false);
-
-        //GUILayout.ScrollViewScope
-        GUILayout.Label("Notes", EditorStyles.boldLabel, GUILayout.Height(16));
-        GUILayout.Space(20);
-
-        foreach (GorillaCosmetics.Data.Descriptors.HatDescriptor note in notes)
-        {
-            if (note != null)
-            {
-                GUILayout.Label("GameObject : " + note.gameObject.name, EditorStyles.boldLabel, GUILayout.Height(16));
-                note.AuthorName = EditorGUILayout.TextField("Author name", note.AuthorName, GUILayout.Width(windowWidthIncludingScrollbar - 40), GUILayout.Height(17));
-                note.HatName = EditorGUILayout.TextField("Hat name", note.HatName, GUILayout.Width(windowWidthIncludingScrollbar - 40), GUILayout.Height(17));
-
-                if (GUILayout.Button("Export " + note.HatName, GUILayout.Width(windowWidthIncludingScrollbar - 40), GUILayout.Height(20)))
+                string path = EditorUtility.SaveFilePanel("Save hat file", "", exportName + ".hat", "hat");
+                if (!string.IsNullOrEmpty(path))
                 {
-                    GameObject noteObject = note.gameObject;
-                    if (noteObject != null && note != null)
-                    {
-                        string path = EditorUtility.SaveFilePanel("Save hat file", "", note.HatName + ".hat", "hat");
-                        Debug.Log(path == "");
+                    EditorUtility.SetDirty(item);
+                    GameObject clone = Instantiate(item.gameObject);
+                    ExporterUtils.StripColliders(clone);
+                    HatDescriptor clonedDesc = clone.GetComponent<HatDescriptor>();
+                    if (clonedDesc != null) DestroyImmediate(clonedDesc);
 
-                        if (path != "")
-                        {
-                            EditorUtility.SetDirty(note);
-
-                            noteObject = Instantiate(noteObject);
-                            foreach(Collider collider in noteObject.GetComponentsInChildren<Collider>())
-                            {
-                                DestroyImmediate(collider);
-                            }
-                            noteObject.GetComponent<GorillaCosmetics.Data.Descriptors.HatDescriptor>().enabled = false;
-                            DestroyImmediate(noteObject.GetComponent<GorillaCosmetics.Data.Descriptors.HatDescriptor>());
-                            // do stuff 
-                            ExporterUtils.ExportPackage(noteObject, path, "Hat", ExporterUtils.HatDescriptorToJSON(note));
-                            EditorUtility.DisplayDialog("Exportation Successful!", "Exportation Successful!", "OK");
-                        }
-                        else
-                        {
-                            EditorUtility.DisplayDialog("Exportation Failed!", "Path is invalid.", "OK");
-                        }
-                    }
-                    else
-                    {
-                        EditorUtility.DisplayDialog("Exportation Failed!", "Note GameObject is missing.", "OK");
-                    }
+                    ExporterUtils.ExportPackage(clone, path, "Hat", ExporterUtils.HatDescriptorToJSON(item));
+                    EditorUtility.DisplayDialog("Exportation Successful!", "Saved " + exportName + ".hat", "OK");
                 }
-                GUILayout.Space(20);
             }
+            GUILayout.Space(12);
         }
-        GUI.EndScrollView();
-    }
 
+        GUILayout.EndScrollView();
+    }
 }

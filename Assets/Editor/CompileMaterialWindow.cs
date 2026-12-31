@@ -1,92 +1,66 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using UnityEditor;
 using UnityEngine;
-using UnityEditor;
-using UnityEditor.SceneManagement;
-using System.IO;
-using UnityEngine.UI;
-public class CompileNoteWindow : EditorWindow
-{
 
-    private GorillaCosmetics.Data.Descriptors.GorillaMaterialDescriptor[] notes;
-    [MenuItem("Window/Material Exporter")]
+public class CompileMaterialWindow : EditorWindow
+{
+    private MaterialDescriptor[] items;
+    public Vector2 scrollPosition = Vector2.zero;
+
+    [MenuItem("Window/GorillaCosmetics/Material Exporter")]
     public static void ShowWindow()
     {
-        EditorWindow.GetWindow(typeof(CompileNoteWindow), false, "Material Exporter", false);
+        GetWindow(typeof(CompileMaterialWindow), false, "Material Exporter", false);
     }
-    public Vector2 scrollPosition = Vector2.zero;
 
     private void OnFocus()
     {
-        notes = GameObject.FindObjectsOfType<GorillaCosmetics.Data.Descriptors.GorillaMaterialDescriptor>();
+        items = ExporterUtils.FindSceneObjects<MaterialDescriptor>();
     }
-    void OnGUI()
+
+    private void OnGUI()
     {
-        var window = EditorWindow.GetWindow(typeof(CompileNoteWindow), false, "Material Exporter", false);
+        if (items == null) OnFocus();
 
-        int ScrollSpace = (16 + 20) + (16 + 17 + 17 + 20 + 20);
-        foreach (GorillaCosmetics.Data.Descriptors.GorillaMaterialDescriptor note in notes)
+        float width = EditorGUIUtility.currentViewWidth - 36f;
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition);
+        GUILayout.Label("Materials (.gmat) — PC Only", EditorStyles.boldLabel);
+        GUILayout.Space(8);
+
+        foreach (MaterialDescriptor item in items)
         {
-            if (note != null)
+            if (item == null) continue;
+
+            GUILayout.Label("GameObject: " + item.gameObject.name, EditorStyles.boldLabel);
+            item.Author = EditorGUILayout.TextField("Author", item.Author, GUILayout.Width(width));
+            item.Name = EditorGUILayout.TextField("Material Name", item.Name, GUILayout.Width(width));
+            item.Description = EditorGUILayout.TextField("Description", item.Description, GUILayout.Width(width));
+            item.customColours = EditorGUILayout.Toggle("Custom Colours", item.customColours, GUILayout.Width(width));
+
+            string exportName = string.IsNullOrWhiteSpace(item.Name) ? item.gameObject.name : item.Name;
+            if (GUILayout.Button("Export " + exportName + ".gmat", GUILayout.Width(width), GUILayout.Height(22)))
             {
-
-                ScrollSpace += (16 + 17 + 17 + 20 + 20);
-
-            }
-        }
-        float currentWindowWidth = EditorGUIUtility.currentViewWidth;
-        float windowWidthIncludingScrollbar = currentWindowWidth;
-        if (window.position.size.y >= ScrollSpace)
-        {
-            windowWidthIncludingScrollbar += 30;
-        }
-        scrollPosition = GUI.BeginScrollView(new Rect(0, 0, EditorGUIUtility.currentViewWidth, window.position.size.y), scrollPosition, new Rect(0, 0, EditorGUIUtility.currentViewWidth - 20, ScrollSpace), false, false);
-
-        //GUILayout.ScrollViewScope
-        GUILayout.Label("Notes", EditorStyles.boldLabel, GUILayout.Height(16));
-        GUILayout.Space(20);
-
-        foreach (GorillaCosmetics.Data.Descriptors.GorillaMaterialDescriptor note in notes)
-        {
-            if (note != null)
-            {
-                GUILayout.Label("GameObject : " + note.gameObject.name, EditorStyles.boldLabel, GUILayout.Height(16));
-                note.AuthorName = EditorGUILayout.TextField("Author name", note.AuthorName, GUILayout.Width(windowWidthIncludingScrollbar - 40), GUILayout.Height(17));
-                note.MaterialName = EditorGUILayout.TextField("Material name", note.MaterialName, GUILayout.Width(windowWidthIncludingScrollbar - 40), GUILayout.Height(17));
-
-                if (GUILayout.Button("Export " + note.MaterialName, GUILayout.Width(windowWidthIncludingScrollbar - 40), GUILayout.Height(20)))
+                Renderer srcRenderer = item.gameObject.GetComponentInChildren<Renderer>(true);
+                if (srcRenderer == null || srcRenderer.sharedMaterial == null)
                 {
-                    GameObject noteObject = note.gameObject;
-                    if (noteObject != null && note != null)
-                    {
-                        string path = EditorUtility.SaveFilePanel("Save material file", "", note.MaterialName + ".gmat", "gmat");
-                        Debug.Log(path == "");
-
-                        if (path != "")
-                        {
-                            EditorUtility.SetDirty(note);
-
-                            GameObject tempMaterialObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                            tempMaterialObject.GetComponent<MeshRenderer>().sharedMaterial = noteObject.GetComponent<MeshRenderer>().sharedMaterial;
-
-                            // do stuff 
-                            ExporterUtils.ExportPackage(tempMaterialObject, path, "Material", ExporterUtils.MaterialDescriptorToJSON(note));
-                            EditorUtility.DisplayDialog("Exportation Successful!", "Exportation Successful!", "OK");
-                        }
-                        else
-                        {
-                            EditorUtility.DisplayDialog("Exportation Failed!", "Path is invalid.", "OK");
-                        }
-                    }
-                    else
-                    {
-                        EditorUtility.DisplayDialog("Exportation Failed!", "Note GameObject is missing.", "OK");
-                    }
+                    EditorUtility.DisplayDialog("Exportation Failed!", "No Renderer/Material found on " + item.gameObject.name, "OK");
+                    continue;
                 }
-                GUILayout.Space(20);
-            }
-        }
-        GUI.EndScrollView();
-    }
 
+                string path = EditorUtility.SaveFilePanel("Save material file", "", exportName + ".gmat", "gmat");
+                if (!string.IsNullOrEmpty(path))
+                {
+                    EditorUtility.SetDirty(item);
+                    GameObject tempMaterialObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    tempMaterialObject.GetComponent<MeshRenderer>().sharedMaterial = srcRenderer.sharedMaterial;
+                    ExporterUtils.StripColliders(tempMaterialObject);
+
+                    ExporterUtils.ExportPackage(tempMaterialObject, path, "Material", ExporterUtils.MaterialDescriptorToJSON(item));
+                    EditorUtility.DisplayDialog("Exportation Successful!", "Saved " + exportName + ".gmat", "OK");
+                }
+            }
+            GUILayout.Space(12);
+        }
+
+        GUILayout.EndScrollView();
+    }
 }
