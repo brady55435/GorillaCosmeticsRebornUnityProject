@@ -35,6 +35,15 @@ public class CompileHoldableWindow : EditorWindow
         right.transform.SetParent(root.transform, false);
         right.transform.localScale = Vector3.one * 0.1f;
 
+        GameObject previewRig = GameObject.Find("Preview");
+        if (previewRig != null)
+        {
+            Transform palmL = previewRig.transform.Find("Armature/root/body/shoulder.L/upper_arm.L/forearm.L/hand.L");
+            Transform palmR = previewRig.transform.Find("Armature/root/body/shoulder.R/upper_arm.R/forearm.R/hand.R");
+            if (palmL != null) left.transform.position = palmL.position;
+            if (palmR != null) right.transform.position = palmR.position;
+        }
+
         desc.leftHandObject = left;
         desc.rightHandObject = right;
 
