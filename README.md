@@ -7,12 +7,11 @@ Combined Unity 6 URP cosmetic exporter project for **[GorillaCosmetics Reborn](h
 - **`Assets/Scenes/SampleScene.unity`** — Classic GorillaCosmetics wardrobe/mirror preview scene.
 
 ## Supported Exporters (`Gorilla Cosmetics` menu bar tab)
-*(PC-Only `StandaloneWindows64`, no Android module required)*
 - **Hat Exporter (`.hat`)** — `HatDescriptor`
 - **Material Exporter (`.gmat`)** — `MaterialDescriptor`
 - **Holdable Exporter (`.holdable`)** — `HoldableDescriptor` (`Left Hand Object` / `Right Hand Object`)
 - **Badge Exporter (`.badge`)** — `BadgeDescriptor`
-- **Shirt Exporter (`.gshirt`)** — `Body`, `Head`, `LeftUpper`, `RightUpper`, `LeftLower`, `RightLower`, `LeftHand`, `RightHand`
+- **Shirt Exporter (`.gshirt`)** — `Body`, `Head`, `LeftUpper`, `RightUpper`, `LeftLower`, `RightLower`, `LeftHand`, `RightHand` **For the real/better shirt exporter go to [devs page](https://github.com/developer9998/GorillaShirtsUnityProject)
 
 ## Credits
 - **wryser** — [`wryser/CustomCosmeticsProject`](https://github.com/wryser/CustomCosmeticsProject) 
