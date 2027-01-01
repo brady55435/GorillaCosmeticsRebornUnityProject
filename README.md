@@ -2,9 +2,7 @@
 
 Combined Unity 6 URP cosmetic exporter project for **[GorillaCosmetics Reborn](https://github.com/brady55435/GorillaCosmetics-reborn)**, integrating the Gorilla rig & custom cosmetics tools from **[wryser/CustomCosmeticsProject](https://github.com/wryser/CustomCosmeticsProject)**.
 
-## Scenes
-- **`Assets/Scenes/Scene.unity`** *(auto-opens on startup)* — Main Gorilla rig scene (`gorilla.fbx`, URP fur/face materials, and bone hierarchy for aligning hats, badges, holdables, and shirts).
-- **`Assets/Scenes/SampleScene.unity`** — Classic GorillaCosmetics wardrobe/mirror preview scene.
+
 
 ## Supported Exporters (`Gorilla Cosmetics` menu bar tab)
 - **Hat Exporter (`.hat`)** — `HatDescriptor`
