@@ -6,7 +6,7 @@ public class CompileMaterialWindow : EditorWindow
     private MaterialDescriptor[] items;
     public Vector2 scrollPosition = Vector2.zero;
 
-    [MenuItem("Window/GorillaCosmetics/Material Exporter")]
+    [MenuItem("Gorilla Cosmetics/Material Exporter")]
     public static void ShowWindow()
     {
         GetWindow(typeof(CompileMaterialWindow), false, "Material Exporter", false);

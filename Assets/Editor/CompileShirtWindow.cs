@@ -6,7 +6,7 @@ public class CompileShirtWindow : EditorWindow
     private GameObject selectedShirtRoot;
     private string shirtName = "NewShirt";
 
-    [MenuItem("Window/GorillaCosmetics/Shirt Exporter")]
+    [MenuItem("Gorilla Cosmetics/Shirt Exporter")]
     public static void ShowWindow()
     {
         GetWindow(typeof(CompileShirtWindow), false, "Shirt Exporter", false);

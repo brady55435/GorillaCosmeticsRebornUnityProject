@@ -6,7 +6,7 @@ public class CompileBadgeWindow : EditorWindow
     private BadgeDescriptor[] items;
     public Vector2 scrollPosition = Vector2.zero;
 
-    [MenuItem("Window/GorillaCosmetics/Badge Exporter")]
+    [MenuItem("Gorilla Cosmetics/Badge Exporter")]
     public static void ShowWindow()
     {
         GetWindow(typeof(CompileBadgeWindow), false, "Badge Exporter", false);

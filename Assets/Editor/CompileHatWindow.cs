@@ -6,7 +6,7 @@ public class CompileHatWindow : EditorWindow
     private HatDescriptor[] items;
     public Vector2 scrollPosition = Vector2.zero;
 
-    [MenuItem("Window/GorillaCosmetics/Hat Exporter")]
+    [MenuItem("Gorilla Cosmetics/Hat Exporter")]
     public static void ShowWindow()
     {
         GetWindow(typeof(CompileHatWindow), false, "Hat Exporter", false);

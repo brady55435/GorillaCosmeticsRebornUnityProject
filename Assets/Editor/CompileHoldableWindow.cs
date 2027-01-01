@@ -6,7 +6,7 @@ public class CompileHoldableWindow : EditorWindow
     private HoldableDescriptor[] items;
     public Vector2 scrollPosition = Vector2.zero;
 
-    [MenuItem("Window/GorillaCosmetics/Holdable Exporter")]
+    [MenuItem("Gorilla Cosmetics/Holdable Exporter")]
     public static void ShowWindow()
     {
         GetWindow(typeof(CompileHoldableWindow), false, "Holdable Exporter", false);
