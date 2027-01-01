@@ -15,4 +15,4 @@ Combined Unity 6 URP cosmetic exporter project for **[GorillaCosmetics Reborn](h
 - **Shirt Exporter (`.gshirt`)** — `Body`, `Head`, `LeftUpper`, `RightUpper`, `LeftLower`, `RightLower`, `LeftHand`, `RightHand`
 
 ## Credits
-- **wryser** — [`wryser/CustomCosmeticsProject`](https://github.com/wryser/CustomCosmeticsProject) (Gorilla rig, `CustomCosmetics.dll`, and Custom Cosmetics exporters/inspectors)
+- **wryser** — [`wryser/CustomCosmeticsProject`](https://github.com/wryser/CustomCosmeticsProject) 
